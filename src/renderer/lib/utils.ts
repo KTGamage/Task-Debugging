@@ -54,7 +54,26 @@ export function sendRefreshPrimaryWindow() {
   window.electron.ipcRenderer.sendMessage('refresh-primary')
 }
 
-export function getUserValue(value: number): number {
+// export function getUserValue(value: number): number {
+//   const { resultUnit } = useAuthStore.getState()
+
+//   if (resultUnit === 'mg/dL') {
+//     return Math.round(value)
+//   }
+
+//   if (resultUnit === 'mmol/L') {
+//     const convertedValue = value / 18.0182
+//     return parseFloat(convertedValue.toFixed(1))
+//   }
+
+//   throw new Error(`Unsupported result unit: ${resultUnit}`)
+// }
+
+export function getUserValue(value: number | undefined): number {
+  if (value === undefined || value === null) {
+    return 0; // Return default value instead of throwing error
+  }
+
   const { resultUnit } = useAuthStore.getState()
 
   if (resultUnit === 'mg/dL') {
@@ -66,11 +85,24 @@ export function getUserValue(value: number): number {
     return parseFloat(convertedValue.toFixed(1))
   }
 
-  throw new Error(`Unsupported result unit: ${resultUnit}`)
+  return Math.round(value); // Default fallback
 }
 
 export function getUserUnit(): string {
   const { resultUnit } = useAuthStore.getState()
 
   return resultUnit
+}
+
+
+export async function triggerWarningAlert(alertOptions: { visualAlertEnabled: boolean }) {
+  window.electron.ipcRenderer.sendMessage('trigger-warning-alerts', alertOptions);
+}
+
+export async function getAlertSoundFile() {
+  return await window.electron.ipcRenderer.invoke('get-alert-sound-file');
+}
+
+export async function uploadCustomAlertSound(fileData: Array<number>) {
+  return await window.electron.ipcRenderer.invoke('upload-custom-alert-sound', fileData);
 }
